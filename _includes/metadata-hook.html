@@ -8,3 +8,14 @@
     }
   } catch { /* Keep device mode when storage is unavailable. */ }
 </script>
+
+<script>
+  if (window.name === 'club-content' && window.parent !== window) {
+    document.documentElement.classList.add('club-content');
+  }
+</script>
+<link rel="stylesheet" href="{{ '/assets/css/winter-cafe.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/club-dock.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/club-record.css' | relative_url }}">
+<script defer src="{{ '/assets/js/club-navigation.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/winter-cafe.js' | relative_url }}"></script>

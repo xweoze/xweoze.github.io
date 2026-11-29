@@ -1,6 +1,8 @@
-<!-- The Side Bar -->
+<div id="winter-cafe" aria-hidden="true"></div>
+<div id="dock-edge" aria-hidden="true"></div>
 
 <aside aria-label="Sidebar" id="sidebar" class="d-flex flex-column align-items-end">
+  <button type="button" id="dock-close" aria-label="메뉴 닫기">×</button>
   <header class="profile-wrapper">
     <a href="{{ '/' | relative_url }}" id="avatar" class="rounded-circle">
       {%- if site.avatar != empty and site.avatar -%}
@@ -14,7 +16,6 @@
     <a class="site-title d-block" href="{{ '/' | relative_url }}" lang="en">{{ site.title | escape }}</a>
     <p class="site-subtitle fst-italic mb-0" lang="en">{{ site.tagline | escape }}</p>
     <p class="club-intro" lang="en">{{ site.club_intro | escape }}</p>
-    {% include club-record.html %}
   </header>
   <!-- .profile-wrapper -->
 
@@ -40,6 +41,7 @@
         <!-- .nav-item -->
       {% endfor %}
     </ul>
+    {% include club-record.html %}
   </nav>
 
   <div class="sidebar-bottom d-flex flex-wrap align-items-center w-100">

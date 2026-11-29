@@ -1,0 +1,70 @@
+/* The permanent layer stays behind the document and never intercepts input. */
+body { isolation: isolate; }
+
+#winter-cafe {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: #1b1315 url('../img/winter-cafe-poster.jpg') center / cover no-repeat;
+}
+
+#winter-cafe iframe,
+#winter-cafe .winter-window {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 177.778vh);
+  height: max(56.25vw, 100vh);
+  transform: translate(-50%, -50%);
+  border: 0;
+}
+
+#winter-cafe iframe { opacity: 0; }
+#winter-cafe[data-scene='video'] iframe { opacity: 1; }
+#winter-cafe[data-scene='video'] .winter-window { display: none; }
+
+#winter-cafe::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(17, 10, 14, .18), rgba(17, 10, 14, .49));
+}
+
+[data-bs-theme='light'] #winter-cafe::after {
+  background: rgba(255, 241, 222, .58);
+}
+
+/* Small flakes only in the panes of the official cover, with a few glowing
+   bulbs coinciding with the tree. The whole cover shares one coordinate space. */
+.winter-window::before,
+.winter-window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.winter-window::before {
+  clip-path: polygon(58% 16%, 72.5% 13%, 72.5% 50%, 60% 50%, 58% 43%, 58% 16%, 79% 19%, 96.5% 15%, 97% 50%, 79% 49%, 79% 19%);
+  background-image: radial-gradient(ellipse at 28px 40px, #d5d8d5 0 .9px, transparent 1.6px),
+    radial-gradient(ellipse at 51px 20px, #e9ded4 0 .7px, transparent 1.4px);
+  background-size: 101px 101px, 83px 83px;
+  opacity: .52;
+  animation: cafe-window-snow 7s linear infinite;
+}
+.winter-window::after {
+  background: radial-gradient(circle at 51.5% 22%, #ffdda4 0 1px, #ffc26380 2px, transparent 7px),
+    radial-gradient(circle at 52.5% 37%, #ffe6ae 0 1px, #ffc26360 2px, transparent 6px),
+    radial-gradient(circle at 50% 43%, #fff2c5 0 1px, #ffc26370 3px, transparent 7px),
+    radial-gradient(circle at 48.2% 48%, #ffdda4 0 1px, #ffc26380 2px, transparent 5px),
+    radial-gradient(circle at 54% 56%, #ffdda4 0 1px, #ffc26390 2px, transparent 6px);
+  animation: cafe-tree-glow 3.7s ease-in-out infinite alternate;
+}
+
+@keyframes cafe-window-snow {
+  to { background-position: -101px 101px, 0 83px; }
+}
+@keyframes cafe-tree-glow { from { opacity: .1; } to { opacity: .88; } }
+@media (prefers-reduced-motion: reduce) {
+  #winter-cafe iframe, #winter-cafe .winter-window { display: none; }
+}
