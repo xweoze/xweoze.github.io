@@ -55,14 +55,14 @@
       if (run !== release) return;
       const frame = document.createElement('iframe');
       const params = new URLSearchParams({
-        enablejsapi: '1', origin: location.origin, playsinline: '1',
+        autoplay: '1', enablejsapi: '1', origin: location.origin, playsinline: '1',
         controls: '0', disablekb: '1', fs: '0', mute: '1', start: '186'
       });
       frame.title = '눈 내리는 크리스마스 카페';
       frame.tabIndex = -1;
       frame.allow = 'autoplay; encrypted-media';
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      frame.src = 'https://www.youtube.com/embed/' + videoId + '?' + params;
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?' + params;
       scene.append(frame);
       player = new api.Player(frame, { events: {
         onReady: ({ target }) => {
