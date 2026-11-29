@@ -47,6 +47,8 @@ layout: default
 {% endif %}
 
 {% if paginator.page == 1 %}
+  <img class="club-entrance" src="{{ site.social_preview_image | relative_url }}"
+       width="1536" height="1024" alt="{{ site.title | escape }} 입구">
   <header class="club-welcome" lang="en">
     <p class="club-name">{{ site.title | escape }}</p>
     <p class="club-tagline">{{ site.tagline | escape }}</p>

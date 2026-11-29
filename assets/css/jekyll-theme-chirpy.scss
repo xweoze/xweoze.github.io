@@ -278,6 +278,13 @@ html:lang(ko) {
   background: #503a37;
 }
 
+.club-entrance {
+  display: block;
+  width: min(100%, 32rem);
+  height: auto;
+  margin: 1.5rem auto 0;
+}
+
 .club-welcome {
   display: none;
 }
@@ -294,17 +301,6 @@ html:lang(ko) {
     p { margin: 0; }
     .club-intro { margin-top: 0.3rem; }
 
-    {% if site.avatar and site.avatar != empty %}
-    &::before {
-      content: '';
-      width: 4.25rem;
-      aspect-ratio: 1;
-      margin-bottom: 0.5rem;
-      border-radius: 50%;
-      box-shadow: 0 0 0 2px var(--avatar-border-color);
-      background: var(--sidebar-bg) url('{% include media-url.html src=site.avatar %}') center / cover;
-    }
-    {% endif %}
   }
 
   .club-welcome + .journal-heading { margin-top: 1.5rem; }
