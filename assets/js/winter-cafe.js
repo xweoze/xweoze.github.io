@@ -67,6 +67,9 @@
       player = new api.Player(frame, { events: {
         onReady: ({ target }) => {
           if (run !== release) return;
+          // A ready player may spend time in a provider-managed preroll before
+          // the café starts. Keep the poster visible until PLAYING arrives.
+          clearTimeout(deadline);
           target.mute();
           target.playVideo();
         },
