@@ -1,4 +1,10 @@
-<div id="winter-cafe" aria-hidden="true"></div>
+<div id="winter-cafe" aria-hidden="true"{% if site.club_background_video %} data-film="{{ site.club_background_video | relative_url | escape }}"{% endif %}></div>
+<dialog id="club-scene" aria-label="배경 감상">
+  <div class="club-scene-tools">
+    {% if site.club_background_video %}<button type="button" class="club-film-motion" aria-pressed="false">영상 일시정지</button>{% endif %}
+    <button type="button" class="club-scene-back" autofocus>글로 돌아가기</button>
+  </div>
+</dialog>
 <div id="dock-edge" aria-hidden="true"></div>
 
 <aside aria-label="Sidebar" id="sidebar" class="d-flex flex-column align-items-end">

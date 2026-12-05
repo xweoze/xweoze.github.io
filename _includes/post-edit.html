@@ -1,0 +1,15 @@
+{%- assign post_path_parts = page.path | split: '/' -%}
+{%- if site.actions.edit_post.enabled and page.collection == 'posts' and post_path_parts contains '_posts' -%}
+  {% comment %}Use percent-encoded spaces and preserve directory separators in the URL path.{% endcomment %}
+  {%- assign edit_path = page.path | url_encode | replace: '+', '%20' | replace: '%2F', '/' -%}
+  {%- assign edit_url = site.actions.edit_post.url -%}
+  {%- unless site.actions.edit_post.static_url -%}
+    {%- assign edit_url = edit_url | append: '/' | append: edit_path -%}
+  {%- endunless -%}
+  <div class="post-edit">
+    <a href="{{ edit_url | escape }}" target="_blank" rel="noopener">
+      <i class="fa fa-pen fa-fw me-1" aria-hidden="true"></i>
+      <span>{{ site.data.locales[include.lang].post.edit }} (GitHub)</span>
+    </a>
+  </div>
+{%- endif -%}

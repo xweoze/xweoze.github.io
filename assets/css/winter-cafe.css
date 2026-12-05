@@ -1,70 +1,72 @@
-/* The permanent layer stays behind the document and never intercepts input. */
 body { isolation: isolate; }
-
 #winter-cafe {
   position: fixed;
   inset: 0;
   z-index: -1;
-  overflow: hidden;
   pointer-events: none;
-  background: #1b1315 url('../img/winter-cafe-poster.jpg') center / cover no-repeat;
+  background: #1b1315 url('https://i.ytimg.com/vi/65Ll14opjVA/maxresdefault.jpg') center / cover no-repeat;
 }
-
-#winter-cafe iframe,
-#winter-cafe .winter-window {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(100vw, 177.778vh);
-  height: max(56.25vw, 100vh);
-  transform: translate(-50%, -50%);
-  border: 0;
-}
-
-#winter-cafe iframe { opacity: 0; }
-#winter-cafe[data-scene='video'] iframe { opacity: 1; }
-#winter-cafe[data-scene='video'] .winter-window { display: none; }
-
 #winter-cafe::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(17, 10, 14, .18), rgba(17, 10, 14, .49));
+  background: linear-gradient(180deg, rgb(17 10 14 / 18%), rgb(17 10 14 / 46%));
 }
-
-[data-bs-theme='light'] #winter-cafe::after {
-  background: rgba(255, 241, 222, .58);
+#winter-cafe video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
 }
+#winter-cafe video[data-ready] { opacity: 1; }
+[data-bs-theme='light'] #winter-cafe::after { background: rgb(255 241 222 / 55%); }
 
-/* Small flakes only in the panes of the official cover, with a few glowing
-   bulbs coinciding with the tree. The whole cover shares one coordinate space. */
-.winter-window::before,
-.winter-window::after {
-  content: '';
-  position: absolute;
+#topbar .club-scene-entry, .club-scene-tools button {
+  min-height: 40px;
+  padding: .3rem .8rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: .45rem;
+  background: var(--dock-glass);
+  color: var(--heading-color);
+  font: inherit;
+  font-size: .85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#topbar .club-scene-entry { margin-inline: .5rem; }
+#topbar:has(#search-cancel.d-block) .club-scene-entry { display: none; }
+#club-scene:not([open]) { display: none; }
+#club-scene[open] {
+  position: fixed;
   inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  background: transparent;
+  color: #f8ece0;
+  overscroll-behavior: contain;
 }
-.winter-window::before {
-  clip-path: polygon(58% 16%, 72.5% 13%, 72.5% 50%, 60% 50%, 58% 43%, 58% 16%, 79% 19%, 96.5% 15%, 97% 50%, 79% 49%, 79% 19%);
-  background-image: radial-gradient(ellipse at 28px 40px, #d5d8d5 0 .9px, transparent 1.6px),
-    radial-gradient(ellipse at 51px 20px, #e9ded4 0 .7px, transparent 1.4px);
-  background-size: 101px 101px, 83px 83px;
-  opacity: .52;
-  animation: cafe-window-snow 7s linear infinite;
+#club-scene::backdrop { background: transparent; }
+html:has(#club-scene[open]) { overflow: hidden; }
+html:has(#club-scene[open]) :is(#main-wrapper, #club-page, #sidebar, #dock-edge, #mask) { visibility: hidden; }
+html:has(#club-scene[open]) #winter-cafe::after { opacity: 0; }
+.club-scene-tools {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3.25rem;
+  padding: .25rem max(.75rem, env(safe-area-inset-right));
+  display: flex;
+  gap: .5rem;
+  justify-content: flex-end;
+  align-items: center;
 }
-.winter-window::after {
-  background: radial-gradient(circle at 51.5% 22%, #ffdda4 0 1px, #ffc26380 2px, transparent 7px),
-    radial-gradient(circle at 52.5% 37%, #ffe6ae 0 1px, #ffc26360 2px, transparent 6px),
-    radial-gradient(circle at 50% 43%, #fff2c5 0 1px, #ffc26370 3px, transparent 7px),
-    radial-gradient(circle at 48.2% 48%, #ffdda4 0 1px, #ffc26380 2px, transparent 5px),
-    radial-gradient(circle at 54% 56%, #ffdda4 0 1px, #ffc26390 2px, transparent 6px);
-  animation: cafe-tree-glow 3.7s ease-in-out infinite alternate;
+.club-scene-tools button {
+  color: #f8ece0;
+  background: #211a1a;
+  border-color: #8b776a;
 }
-
-@keyframes cafe-window-snow {
-  to { background-position: -101px 101px, 0 83px; }
-}
-@keyframes cafe-tree-glow { from { opacity: .1; } to { opacity: .88; } }
-@media (prefers-reduced-motion: reduce) {
-  #winter-cafe iframe, #winter-cafe .winter-window { display: none; }
-}
+@media print { #winter-cafe, #club-scene, #topbar .club-scene-entry { display: none !important; } }

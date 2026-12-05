@@ -1,100 +1,109 @@
 (() => {
-  if (window.name === 'club-content' && window.parent !== window) return;
-  const scene = document.getElementById('winter-cafe');
-  if (!scene || scene.dataset.scene) return;
+  const embedded = document.documentElement.classList.contains('club-content');
+  const dialog = document.getElementById('club-scene');
+  if (!dialog) return;
 
-  const videoId = 'cb3Tl6XoaUw';
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const snow = document.createElement('div');
-  snow.className = 'winter-window';
-  scene.append(snow);
-  let player;
-  let deadline;
-  let request;
-  let release = 0;
+  const entry = document.createElement('button');
+  entry.type = 'button';
+  entry.className = 'club-scene-entry';
+  entry.textContent = '배경 보기';
+  entry.setAttribute('aria-haspopup', 'dialog');
+  document.getElementById('search-trigger')?.before(entry);
 
-  function showPoster(reason) {
-    clearTimeout(deadline);
-    scene.dataset.scene = 'poster';
-    scene.dataset.reason = reason;
-  }
-
-  function stop(reason) {
-    release++;
-    showPoster(reason);
-    const previous = player;
-    player = undefined;
-    previous?.destroy();
-    scene.querySelector('iframe')?.remove();
-  }
-
-  function loadApi() {
-    if (window.YT?.Player) return Promise.resolve(window.YT);
-    if (request) return request;
-    request = new Promise((resolve, reject) => {
-      const previous = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => {
-        resolve(window.YT);
-        previous?.();
-      };
-      const script = document.createElement('script');
-      script.src = 'https://www.youtube.com/iframe_api';
-      script.onerror = reject;
-      document.head.append(script);
-    });
-    return request;
-  }
-
-  async function update() {
-    stop(motion.matches ? 'reduced-motion' : 'loading');
-    if (motion.matches) return;
-    const run = release;
-    deadline = setTimeout(() => stop('timeout'), 25000);
-    try {
-      const api = await loadApi();
-      if (run !== release) return;
-      const frame = document.createElement('iframe');
-      const params = new URLSearchParams({
-        autoplay: '1', enablejsapi: '1', origin: location.origin, playsinline: '1',
-        controls: '0', disablekb: '1', fs: '0', mute: '1', start: '186'
-      });
-      frame.title = '눈 내리는 크리스마스 카페';
-      frame.tabIndex = -1;
-      frame.allow = 'autoplay; encrypted-media';
-      frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      frame.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?' + params;
-      scene.append(frame);
-      player = new api.Player(frame, { events: {
-        onReady: ({ target }) => {
-          if (run !== release) return;
-          // A ready player may spend time in a provider-managed preroll before
-          // the café starts. Keep the poster visible until PLAYING arrives.
-          clearTimeout(deadline);
-          target.mute();
-          target.playVideo();
-        },
-        onStateChange: ({ target, data }) => {
-          if (run !== release) return;
-          if (data === api.PlayerState.PLAYING && target.isMuted()) {
-            clearTimeout(deadline);
-            scene.dataset.scene = 'video';
-            delete scene.dataset.reason;
-          } else if (data === api.PlayerState.ENDED) {
-            showPoster('loop');
-            target.seekTo(186, true);
-            target.playVideo();
-          } else if (data !== api.PlayerState.PLAYING) {
-            scene.dataset.scene = 'poster';
-          }
-        },
-        onAutoplayBlocked: () => { if (run === release) stop('autoplay-blocked'); },
-        onError: ({ data }) => { if (run === release) stop('youtube-' + data); }
-      } });
-    } catch {
-      if (run === release) stop('unavailable');
+  // Article navigation keeps the actual article in its own same-origin frame.
+  // Keep it mounted, along with any scroll position or unfinished search.
+  function showScene() {
+    if (embedded) {
+      parent.clubScene?.open(entry);
+    } else {
+      window.clubScene.open(entry);
     }
   }
+  entry.addEventListener('click', showScene);
 
-  motion.addEventListener('change', update);
-  update();
+  const foreground = [
+    '#sidebar', '#topbar-wrapper', '#tail-wrapper', '#panel-wrapper > div',
+    '#mask', '#dock-edge', '#club-scene', '#search-result-wrapper',
+    'main:not(:has(.journal-heading))', '.club-welcome', '.journal-heading',
+    '.drink-title', '.card-wrapper', '.home-board', '.pagination',
+    'a', 'button', 'input', 'label', 'select', 'textarea', 'summary',
+    '[role="button"]', '[contenteditable="true"]'
+  ].join(',');
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey || !getSelection()?.isCollapsed) return;
+    if (!(event.target instanceof Element) || event.target.closest(foreground)) return;
+    // Don't turn untargeted clicks on the browser's scrollbars into navigation.
+    if (event.clientX >= document.documentElement.clientWidth) return;
+    showScene();
+  });
+  if (embedded) {
+    dialog.remove();
+    return;
+  }
+
+  const backdrop = document.getElementById('winter-cafe');
+  const motionButton = dialog.querySelector('.club-film-motion');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let film;
+  let paused = reducedMotion.matches;
+  let returnTo;
+
+  function updatePlayback() {
+    if (!film) return;
+    if (paused || document.hidden) film.pause();
+    else film.play().catch(() => showPlaybackState());
+    showPlaybackState();
+  }
+  function showPlaybackState() {
+    const stopped = film.paused;
+    motionButton.textContent = stopped ? '영상 재생' : '영상 일시정지';
+    motionButton.setAttribute('aria-pressed', String(!stopped));
+  }
+  if (backdrop.dataset.film && motionButton) {
+    film = document.createElement('video');
+    film.muted = true;
+    film.defaultMuted = true;
+    film.playsInline = true;
+    film.loop = true;
+    film.preload = paused ? 'none' : 'metadata';
+    film.addEventListener('playing', () => {
+      film.dataset.ready = '';
+      showPlaybackState();
+    });
+    film.addEventListener('pause', showPlaybackState);
+    film.addEventListener('error', () => {
+      delete film.dataset.ready;
+      motionButton.hidden = true;
+    });
+    film.src = backdrop.dataset.film;
+    backdrop.append(film);
+    motionButton.addEventListener('click', () => {
+      paused = !film.paused;
+      updatePlayback();
+    });
+    reducedMotion.addEventListener('change', () => {
+      paused = reducedMotion.matches;
+      updatePlayback();
+    });
+    document.addEventListener('visibilitychange', updatePlayback);
+    updatePlayback();
+  }
+  function open(opener) {
+    if (dialog.open) return;
+    returnTo = opener;
+    window.clubNavigation?.close();
+    dialog.showModal();
+    updatePlayback();
+  }
+  dialog.addEventListener('click', event => {
+    if (event.target.closest('.club-scene-back') ||
+        !event.target.closest('a,button,iframe,video,[role="button"]')) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
+  });
+  window.clubScene = { open };
+  window.addEventListener('popstate', () => { if (dialog.open) dialog.close(); });
 })();
