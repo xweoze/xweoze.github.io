@@ -4,7 +4,7 @@ body { isolation: isolate; }
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: #1b1315 url('https://i.ytimg.com/vi/65Ll14opjVA/maxresdefault.jpg') center / cover no-repeat;
+  background: #1b1315 url('../media/snow-jazz-night.jpg') center / cover no-repeat;
 }
 #winter-cafe::after {
   content: '';
