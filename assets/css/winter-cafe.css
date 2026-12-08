@@ -1,10 +1,12 @@
 body { isolation: isolate; }
 #winter-cafe {
+  --film-fit: contain;
+  --film-position: center;
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: #1b1315 url('../media/snow-jazz-night.jpg') center / cover no-repeat;
+  background: #1b1315 url('../media/snow-jazz-night-hq.jpg') var(--film-position) / var(--film-fit) no-repeat;
 }
 #winter-cafe::after {
   content: '';
@@ -15,13 +17,21 @@ body { isolation: isolate; }
 #winter-cafe video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: var(--film-fit);
+  object-position: var(--film-position);
   opacity: 0;
 }
 #winter-cafe video[data-ready] { opacity: 1; }
 [data-bs-theme='light'] #winter-cafe::after { background: rgb(255 241 222 / 55%); }
 
-#topbar .club-scene-entry, .club-scene-tools button {
+@media (max-width: 575px) {
+  html:not(:has(#club-scene[open])) #winter-cafe {
+    --film-fit: cover;
+    --film-position: 54% center;
+  }
+}
+
+#topbar .club-scene-entry {
   min-height: 40px;
   padding: .3rem .8rem;
   border: 1px solid var(--glass-edge);
@@ -53,20 +63,22 @@ body { isolation: isolate; }
 #club-scene::backdrop { background: transparent; }
 html:has(#club-scene[open]) { overflow: hidden; }
 html:has(#club-scene[open]) :is(#main-wrapper, #club-page, #sidebar, #dock-edge, #mask) { visibility: hidden; }
-html:has(#club-scene[open]) #winter-cafe::after { opacity: 0; }
-.club-scene-tools {
+html:has(#club-scene[open]) #sidebar { opacity: 0; transition: none; }
+html:has(#club-scene[open]) #winter-cafe::after { display: none; }
+.club-scene-dismiss {
   position: absolute;
-  inset: 0 0 auto;
-  height: 3.25rem;
-  padding: .25rem max(.75rem, env(safe-area-inset-right));
-  display: flex;
-  gap: .5rem;
-  justify-content: flex-end;
-  align-items: center;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  cursor: pointer;
 }
-.club-scene-tools button {
-  color: #f8ece0;
-  background: #211a1a;
-  border-color: #8b776a;
+.club-scene-dismiss:focus-visible {
+  outline: 2px solid #f8ece0;
+  outline-offset: -2px;
 }
+@media (prefers-reduced-motion: reduce) { #winter-cafe video[data-ready] { opacity: 0; } }
 @media print { #winter-cafe, #club-scene, #topbar .club-scene-entry { display: none !important; } }
