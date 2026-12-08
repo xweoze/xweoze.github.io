@@ -4,14 +4,16 @@
      data-start="{{ record.start_seconds | default: 0 }}" data-track="{{ record.title | escape }} · {{ record.artist | escape }}">
   <button type="button" class="lp-toggle" disabled aria-pressed="false"
           aria-label="{% if audio_file %}음악 재생{% else %}음악 재생 불가{% endif %}">
-    <span class="lp-deck" aria-hidden="true">
-      <span class="lp-platter"><span class="lp-disc"><span class="lp-label"></span></span></span>
-      <span class="lp-cue-rest"></span>
-      <span class="lp-arm"><span class="lp-shaft"></span><span class="lp-elbow"></span><span class="lp-cartridge"></span></span>
-      <span class="lp-pivot"></span>
+    <span class="lp-indicator" aria-hidden="true">
+      <span class="lp-disc"></span>
+      <span class="lp-arm"></span>
+      <i class="fa-solid fa-play lp-play-icon"></i>
+      <i class="fa-solid fa-pause lp-pause-icon"></i>
     </span>
-    <span class="lp-face" aria-hidden="true">
-      <span class="lp-lamp"></span><span class="lp-action">{% if audio_file %}재생{% else %}재생 불가{% endif %}</span>
+    <span class="lp-track" aria-hidden="true">
+      <span class="lp-title" dir="auto">{{ record.title | escape }}</span>
+      <span class="lp-artist" dir="auto">{{ record.artist | escape }}</span>
+      <span class="lp-action">{% if audio_file %}재생{% else %}재생 불가{% endif %}</span>
     </span>
   </button>
   <span class="visually-hidden lp-notice" role="status"></span>
