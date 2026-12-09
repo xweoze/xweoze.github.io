@@ -13,12 +13,16 @@
     <span class="lp-track" aria-hidden="true">
       <span class="lp-title" dir="auto">{{ record.title | escape }}</span>
       <span class="lp-artist" dir="auto">{{ record.artist | escape }}</span>
-      <span class="lp-action">{% if audio_file %}재생{% else %}재생 불가{% endif %}</span>
+      <span class="lp-action">{% if audio_file %}음악 재생{% else %}재생 불가{% endif %}</span>
     </span>
   </button>
   <span class="visually-hidden lp-notice" role="status"></span>
   {% if audio_file %}
+    <button type="button" class="lp-mute" aria-label="음악 음소거" aria-pressed="false" hidden>
+      <i class="fa-solid fa-volume-high lp-volume-on" aria-hidden="true"></i>
+      <i class="fa-solid fa-volume-xmark lp-volume-off" aria-hidden="true"></i>
+    </button>
     <template class="lp-media"><audio preload="metadata" data-src="{{ record.path | relative_url | escape }}"></audio></template>
-    <script defer src="{{ '/assets/js/club-record.js' | relative_url }}"></script>
+    <script defer src="{{ '/assets/js/club-record.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   {% endif %}
 </div>

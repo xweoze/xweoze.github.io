@@ -14,8 +14,10 @@
     document.documentElement.classList.add('club-content');
   }
 </script>
-<link rel="stylesheet" href="{{ '/assets/css/winter-cafe.css' | relative_url }}">
-<link rel="stylesheet" href="{{ '/assets/css/club-dock.css' | relative_url }}">
-<link rel="stylesheet" href="{{ '/assets/css/club-record.css' | relative_url }}">
+{% assign club_asset_revision = site.time | date: '%s' %}
+<link rel="stylesheet" href="{{ '/assets/css/winter-cafe.css' | relative_url }}?v={{ club_asset_revision }}">
+<link rel="stylesheet" href="{{ '/assets/css/club-dock.css' | relative_url }}?v={{ club_asset_revision }}">
+<link rel="stylesheet" href="{{ '/assets/css/club-record.css' | relative_url }}?v={{ club_asset_revision }}">
 <script defer src="{{ '/assets/js/club-navigation.js' | relative_url }}"></script>
-<script defer src="{{ '/assets/js/winter-cafe.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/winter-cafe.js' | relative_url }}?v={{ club_asset_revision }}"></script>
+<script defer src="{{ '/assets/js/club-fullscreen.js' | relative_url }}?v={{ club_asset_revision }}"></script>

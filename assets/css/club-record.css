@@ -1,4 +1,5 @@
 #lp-player {
+  position: relative;
   margin: .9rem .85rem 1rem;
 }
 
@@ -23,12 +24,61 @@
   background: color-mix(in srgb, var(--heading-color) 11%, transparent);
 }
 
-#lp-player .lp-toggle:focus-visible {
+#lp-player :is(.lp-toggle, .lp-mute):focus-visible,
+.lp-retry:focus-visible {
   outline: 2px solid var(--record-accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 #lp-player .lp-toggle:disabled { cursor: default; }
+
+#lp-player:has(.lp-mute:not([hidden])) .lp-toggle { padding-inline-end: 3rem; }
+
+#lp-player .lp-mute {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: .15rem;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: .4rem;
+  background: transparent;
+  color: var(--heading-color);
+  font-size: .85rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#lp-player .lp-mute:hover { color: var(--record-accent); }
+.lp-mute[aria-pressed='false'] .lp-volume-off,
+.lp-mute[aria-pressed='true'] .lp-volume-on { display: none; }
+
+#topbar .lp-retry {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: .4rem;
+  background: transparent;
+  color: var(--heading-color);
+  font-size: .85rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#topbar .lp-retry:hover { color: var(--record-accent); }
+#topbar .lp-retry[hidden],
+#topbar:has(#search-cancel.d-block) .lp-retry { display: none; }
+@media (width <= 350px) {
+  #topbar:has(.lp-retry:not([hidden])) #topbar-title { display: none; }
+}
+
+#lp-player .lp-indicator,
+#lp-player .lp-mute i,
+#topbar .lp-retry i { pointer-events: none; }
 
 .lp-indicator {
   position: relative;
@@ -55,7 +105,7 @@
   transition: transform .26s ease-out, opacity .26s ease-out;
 }
 
-#lp-player:is([data-state='lowering'], [data-state='waiting'], [data-state='playing']) .lp-arm {
+#lp-player:is([data-state='loading'], [data-state='waiting'], [data-state='playing']) .lp-arm {
   opacity: .38;
   transform: scale(1);
   transition-duration: .5s;
@@ -91,7 +141,7 @@
 .lp-title { font-size: .79rem; font-weight: 650; }
 .lp-artist { color: var(--text-muted-color); font-size: .72rem; }
 .lp-action { display: none; color: var(--text-muted-color); font-size: .7rem; }
-#lp-player[data-state='error'] .lp-action { display: block; }
+#lp-player:is([data-state='paused'], [data-state='error']) .lp-action { display: block; }
 
 @keyframes lp-revolve { to { transform: rotate(1turn); } }
 
