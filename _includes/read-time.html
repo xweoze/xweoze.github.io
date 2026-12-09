@@ -1,0 +1,24 @@
+{%- assign body = include.content | strip -%}
+{% unless body == empty %}
+  {% assign words = body | strip_html | number_of_words: 'auto' %}
+  {% assign read_time = words | divided_by: 180 | at_least: 1 %}
+  {% assign read_prompt = site.data.locales[include.lang].post.read_time.prompt %}
+
+  <span
+    class="readtime"
+    data-bs-toggle="tooltip"
+    data-bs-placement="bottom"
+    title="{{ words }} {{ site.data.locales[include.lang].post.words }}"
+  >
+    <em>
+      {{- read_time -}}
+      {{ ' ' }}
+      {{- site.data.locales[include.lang].post.read_time.unit -}}
+    </em>
+    {%- if include.prompt -%}
+      {%- assign prompt_words = read_prompt | number_of_words: 'auto' -%}
+      {%- unless prompt_words > 1 -%}{{ ' ' }}{%- endunless -%}
+      {{ read_prompt }}
+    {%- endif -%}
+  </span>
+{% endunless %}

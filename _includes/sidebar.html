@@ -44,6 +44,29 @@
         <!-- .nav-item -->
       {% endfor %}
     </ul>
+    <div class="club-scene-actions">
+      <button type="button" class="club-scene-entry" aria-haspopup="dialog" hidden>
+        <i class="fa-fw fas fa-image" aria-hidden="true"></i>
+        <span>배경 보기</span>
+      </button>
+      {% if site.club_background_video %}
+        <button type="button" class="club-film-motion" hidden>
+          <i class="fa-fw fas fa-snowflake" aria-hidden="true"></i>
+          <span>눈 켜기</span>
+        </button>
+      {% endif %}
+    </div>
+    <details class="club-search">
+      <summary class="club-search-toggle">
+        <i class="fa-fw fas fa-search" aria-hidden="true"></i>
+        <span>글 검색</span>
+      </summary>
+      <div class="club-search-body" role="search" aria-label="글 검색">
+        <label for="club-search-input" class="visually-hidden">글 검색</label>
+        <input id="club-search-input" type="search" autocomplete="off" placeholder="글 제목 또는 내용">
+        <div id="club-search-results" aria-live="polite"></div>
+      </div>
+    </details>
     {% include club-record.html %}
   </nav>
 
