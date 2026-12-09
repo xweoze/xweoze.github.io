@@ -35,6 +35,39 @@ body #main-wrapper {
 }
 #topbar #sidebar-trigger.d-none { display: none; }
 #topbar #breadcrumb { margin-right: auto; }
+#topbar .club-fullscreen-entry {
+  flex: 0 0 auto;
+  min-height: 44px;
+  margin-inline-end: .35rem;
+  padding: .3rem .7rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: .45rem;
+  background: var(--dock-glass);
+  color: var(--heading-color);
+  font: inherit;
+  font-size: .85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#topbar .club-fullscreen-entry[hidden],
+#topbar:has(#search-cancel.d-block) .club-fullscreen-entry {
+  display: none;
+}
+#topbar .club-fullscreen-icon {
+  min-width: 44px;
+  padding-inline: .45rem;
+}
+#topbar .club-fullscreen-entry:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+#topbar .club-fullscreen-snow { border-color: var(--record-accent); }
+@media (width < 768px), (hover: none), (pointer: coarse), print {
+  #topbar .club-fullscreen-entry { display: none; }
+}
+@media (width < 1100px) {
+  #topbar .club-fullscreen-snow { display: none; }
+}
 #topbar #sidebar-trigger:before {
   content: '';
   width: 17px;
