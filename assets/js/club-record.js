@@ -1,8 +1,5 @@
 (() => {
-  if (window.parent !== window && window.name === 'club-content') {
-    parent.clubRecord?.attachRetry(document);
-    return;
-  }
+  if (window.parent !== window && window.name === 'club-content') return;
   const player = document.getElementById('lp-player');
   const template = player?.querySelector('.lp-media');
   if (!template) return;
@@ -23,38 +20,10 @@
   let pendingPosition = null;
   let leaving = false;
   let attemptingAutoplay = false;
-  let offerRetry = false;
+  let autoplayBlocked = false;
 
   function active() {
     return ['loading', 'playing', 'waiting'].includes(player.dataset.state);
-  }
-
-  function renderRetry(control) {
-    if (!control) return;
-    const owner = control.ownerDocument;
-    const hadFocus = owner.activeElement === control;
-    const requested = active();
-    control.hidden = !offerRetry;
-    control.title = requested ? '음악 재생 취소' : '음악 재생';
-    control.setAttribute('aria-label', control.title);
-    control.firstElementChild.classList.toggle('fa-play', !requested);
-    control.firstElementChild.classList.toggle('fa-stop', requested);
-    if (hadFocus && !offerRetry) owner.getElementById('sidebar-trigger')?.focus({ preventScroll: true });
-  }
-
-  function attachRetry(owner) {
-    const search = owner.getElementById('search-trigger');
-    if (!search || owner.querySelector('.lp-retry')) return;
-    const control = owner.createElement('button');
-    control.type = 'button';
-    control.className = 'lp-retry';
-    control.addEventListener('click', toggle);
-    const icon = owner.createElement('i');
-    icon.className = 'fa-solid';
-    icon.setAttribute('aria-hidden', 'true');
-    control.append(icon);
-    search.before(control);
-    renderRetry(control);
   }
 
   function show(state) {
@@ -65,10 +34,6 @@
     button.setAttribute('aria-pressed', String(active()));
     button.disabled = false;
     notice.textContent = state === 'error' ? '음악을 재생하지 못했습니다. 다시 시도할 수 있습니다.' : '';
-    renderRetry(document.querySelector('.lp-retry'));
-    for (const frame of document.querySelectorAll('iframe[name="club-content"]')) {
-      renderRetry(frame.contentDocument?.querySelector('.lp-retry'));
-    }
   }
 
   function save() {
@@ -77,7 +42,7 @@
     let mode = 'paused';
     if (state === 'ended') mode = 'ended';
     else if (active() && !audio.paused) mode = 'playing';
-    else if (offerRetry) mode = 'blocked';
+    else if (autoplayBlocked) mode = 'blocked';
     try {
       sessionStorage.setItem(key, JSON.stringify({
         mode, time: pendingPosition ?? audio.currentTime, muted: audio.muted,
@@ -100,7 +65,7 @@
   }
 
   function fail(error) {
-    offerRetry ||= attemptingAutoplay;
+    autoplayBlocked ||= attemptingAutoplay;
     stop(error?.name === 'NotAllowedError' ? 'paused' : 'error');
   }
 
@@ -124,7 +89,7 @@
   function toggle(event) {
     if (!event.isTrusted) return;
     if (active()) {
-      offerRetry = false;
+      autoplayBlocked = false;
       stop();
     } else start();
   }
@@ -140,7 +105,7 @@
     try { saved = JSON.parse(sessionStorage.getItem(key)); } catch { /* Start at the configured cue. */ }
     if (typeof saved?.muted === 'boolean') audio.muted = saved.muted;
     showMute();
-    offerRetry = saved?.mode === 'blocked';
+    autoplayBlocked = saved?.mode === 'blocked';
     pendingPosition = Number.isFinite(saved?.time) && saved.time >= 0 ? saved.time : Number(player.dataset.start) || 0;
     seek(pendingPosition);
     const rotation = disc.getAnimations?.()[0];
@@ -162,7 +127,7 @@
         audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
       pendingPosition = null;
       attemptingAutoplay = false;
-      offerRetry = false;
+      autoplayBlocked = false;
       show('playing');
       save();
     }
@@ -193,7 +158,5 @@
     stop();
   });
   window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
-  window.clubRecord = { attachRetry };
-  attachRetry(document);
   restore();
 })();

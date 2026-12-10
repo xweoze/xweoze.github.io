@@ -35,7 +35,11 @@
       </div>
 
       <h2 class="journal-post-title" id="journal-post-{{ include.index }}">{{ post.title | escape }}</h2>
-      <p class="journal-post-summary">{% include post-summary.html %}</p>
+      {% capture post_summary %}{% include post-summary.html %}{% endcapture %}
+      {% assign post_summary = post_summary | strip %}
+      {% if post_summary != empty %}
+        <p class="journal-post-summary">{{ post_summary }}</p>
+      {% endif %}
 
       {% if post.categories.size > 0 %}
         <p class="journal-post-categories">{{ post.categories | join: ' · ' | escape }}</p>

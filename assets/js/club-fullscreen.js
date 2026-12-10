@@ -1,6 +1,6 @@
 (() => {
-  const search = document.getElementById('search-trigger');
-  if (!search) return;
+  const toggle = document.querySelector('#topbar .club-fullscreen-icon');
+  if (!toggle) return;
 
   const embedded = document.documentElement.classList.contains('club-content');
   const owner = embedded ? parent.document : document;
@@ -8,44 +8,30 @@
   if (navigator.maxTouchPoints || !owner.fullscreenEnabled || typeof root.requestFullscreen !== 'function') return;
 
   const desktop = matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
-  const wide = matchMedia('(min-width: 1100px)');
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.className = 'club-fullscreen-entry club-fullscreen-icon';
-  const glyph = document.createElement('i');
-  glyph.setAttribute('aria-hidden', 'true');
-  toggle.append(glyph);
-  const withSnow = document.createElement('button');
-  withSnow.type = 'button';
-  withSnow.className = 'club-fullscreen-entry club-fullscreen-snow';
-  withSnow.textContent = '전체화면 + 눈 켜기';
-  const status = document.createElement('span');
-  status.className = 'visually-hidden';
-  status.setAttribute('role', 'status');
-  search.before(toggle, withSnow, status);
-
+  const glyph = toggle.firstElementChild;
+  const status = document.querySelector('.club-fullscreen-status');
   let wasFullscreen = owner.fullscreenElement === root;
   let pending = false;
   let failed = false;
 
   function render() {
     const full = owner.fullscreenElement === root;
+    if (!desktop.matches && document.activeElement === toggle) {
+      document.getElementById('sidebar-trigger')?.focus({ preventScroll: true });
+    }
     toggle.hidden = !desktop.matches;
     const label = full ? '전체화면 종료' : failed ? '전체화면 다시 시도' : '전체화면';
     toggle.setAttribute('aria-label', label);
     toggle.title = label;
     glyph.className = full ? 'fas fa-compress' : 'fas fa-expand';
-    withSnow.hidden = !desktop.matches || !wide.matches || full || !owner.defaultView.clubScene?.canEnableSnow;
   }
 
-  async function changeFullscreen(event, enableSnow) {
+  async function changeFullscreen(event) {
     if (!event.isTrusted || event.pointerType === 'touch' || !desktop.matches || pending) return;
     pending = true;
     failed = false;
     status.textContent = '';
     try {
-      // Request media playback before fullscreen consumes the same user activation.
-      if (enableSnow) owner.defaultView.clubScene?.enableSnow(event);
       if (owner.fullscreenElement === root) await owner.exitFullscreen();
       else await root.requestFullscreen();
     } catch {
@@ -67,18 +53,14 @@
 
   function observe() {
     owner.addEventListener('fullscreenchange', fullscreenChanged);
-    owner.addEventListener('club-film-state', render);
     render();
   }
 
   window.addEventListener('pagehide', () => {
     owner.removeEventListener('fullscreenchange', fullscreenChanged);
-    owner.removeEventListener('club-film-state', render);
   });
   window.addEventListener('pageshow', observe);
   desktop.addEventListener('change', render);
-  wide.addEventListener('change', render);
-  toggle.addEventListener('click', event => changeFullscreen(event, false));
-  withSnow.addEventListener('click', event => changeFullscreen(event, true));
+  toggle.addEventListener('click', changeFullscreen);
   observe();
 })();

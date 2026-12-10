@@ -31,36 +31,6 @@ body { isolation: isolate; }
   }
 }
 
-#topbar .club-scene-actions {
-  display: inline-flex;
-  flex: none;
-  gap: .25rem;
-  margin-inline: .375rem;
-}
-#topbar .club-scene-actions button {
-  min-height: 44px;
-  min-width: 44px;
-  padding: .3rem .55rem;
-  border: 1px solid var(--glass-edge);
-  border-radius: .45rem;
-  background: var(--dock-glass);
-  color: var(--heading-color);
-  font: inherit;
-  font-size: .85rem;
-  white-space: nowrap;
-  cursor: pointer;
-}
-#topbar .club-scene-actions button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-#topbar:has(.club-scene-actions) #topbar-title {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#topbar:has(#search-cancel.d-block) .club-scene-actions { display: none; }
 #club-scene:not([open]) { display: none; }
 #club-scene[open] {
   position: fixed;
@@ -96,4 +66,4 @@ html:has(#club-scene[open]) #winter-cafe::after { display: none; }
   outline: 2px solid #f8ece0;
   outline-offset: -2px;
 }
-@media print { #winter-cafe, #club-scene, #topbar .club-scene-actions { display: none !important; } }
+@media print { #winter-cafe, #club-scene { display: none !important; } }

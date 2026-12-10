@@ -113,17 +113,11 @@ layout: null
         commit(url, historyEntry);
         if (active) content().history.replaceState(null, '', url);
       }
-      if (url === previous.href && !next.hash) {
-        const doc = content().document;
-        const input = doc.getElementById('search-input');
-        if (input) { input.value = ''; input.dispatchEvent(new Event('input')); }
-        doc.getElementById('search-cancel')?.click();
-      }
       position(url, !!historyEntry);
       return;
     }
-    // Each article gets a fresh document so its original search, TOC, copy,
-    // category and theme scripts run exactly once. The record never moves.
+    // Each article gets fresh TOC, copy, category and theme scripts.
+    // The drawer and record stay with the original document.
     const frame = document.createElement('iframe');
     frame.name = 'club-content';
     frame.title = '블로그 본문';
@@ -166,7 +160,9 @@ layout: null
   }
 
   window.clubNavigation = {
-    visit, ready, close: () => drawer(false), toggle: focus => drawer(!document.body.hasAttribute('data-dock-open'), focus)
+    visit, ready, close: () => drawer(false),
+    focusMenu: () => currentTrigger()?.focus({ preventScroll: true }),
+    toggle: focus => drawer(!document.body.hasAttribute('data-dock-open'), focus)
   };
   drawer(false);
   root.classList.add('dock-ready');

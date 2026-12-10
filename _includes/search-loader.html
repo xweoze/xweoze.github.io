@@ -1,0 +1,30 @@
+{% capture search_result -%}
+  <article><a href="{url}">{title}</a><small>{categories}{tags}</small><p>{content}</p></article>
+{%- endcapture %}
+{% capture search_empty -%}
+  <p>{{ site.data.locales[include.lang].search.no_results | escape }}</p>
+{%- endcapture %}
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (document.documentElement.classList.contains('club-content')) return;
+    const input = document.getElementById('club-search-input');
+    const results = document.getElementById('club-search-results');
+    if (!input || !results) return;
+    if (typeof SimpleJekyllSearch !== 'function') {
+      results.textContent = '검색을 불러오지 못했습니다.';
+      return;
+    }
+
+    SimpleJekyllSearch({
+      searchInput: input,
+      resultsContainer: results,
+      json: {{ '/assets/js/data/search.json' | relative_url | jsonify }},
+      searchResultTemplate: {{ search_result | strip_newlines | jsonify }},
+      noResultsText: {{ search_empty | strip_newlines | jsonify }},
+      templateMiddleware(prop, value) {
+        if (value && (prop === 'categories' || prop === 'tags')) return '<span>' + value + '</span>';
+      }
+    });
+  });
+</script>

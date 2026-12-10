@@ -5,37 +5,16 @@
 
   const backdrop = document.getElementById('winter-cafe');
   const sceneHost = () => (embedded ? parent : window).clubScene;
-  const hasFilm = embedded ? sceneHost()?.hasFilm : Boolean(backdrop?.dataset.film);
-  const actions = document.createElement('div');
-  actions.className = 'club-scene-actions';
-  const entry = document.createElement('button');
-  entry.type = 'button';
-  entry.className = 'club-scene-entry';
-  entry.textContent = '배경 보기';
-  entry.setAttribute('aria-haspopup', 'dialog');
-  actions.append(entry);
+  const hasFilm = Boolean(backdrop?.dataset.film);
 
-  let motionButton;
-  if (hasFilm) {
-    motionButton = document.createElement('button');
-    motionButton.type = 'button';
-    motionButton.className = 'club-film-motion';
-    motionButton.textContent = embedded ? sceneHost().motionLabel() : '눈 켜기';
-    motionButton.addEventListener('click', event => sceneHost()?.toggleMotion(event.isTrusted));
-    actions.append(motionButton);
-  }
-  document.getElementById('search-trigger')?.before(actions);
-
-  // Article navigation keeps the actual article in its own same-origin frame.
-  // Keep it mounted, along with any scroll position or unfinished search.
+  // Keep the current article mounted while the scenery fills the viewport.
   function showScene(event) {
-    sceneHost()?.open(entry, event.isTrusted);
+    sceneHost()?.open(event.isTrusted);
   }
-  entry.addEventListener('click', showScene);
 
   const foreground = [
     '#sidebar', '#topbar-wrapper', '#tail-wrapper', '#panel-wrapper > div',
-    '#mask', '#dock-edge', '#club-scene', '#search-result-wrapper',
+    '#mask', '#dock-edge', '#club-scene',
     'main:not(:has(.journal-heading))', '.club-welcome', '.journal-heading',
     '.card-wrapper', '.pagination',
     'a', 'button', 'input', 'label', 'select', 'textarea', 'summary',
@@ -43,7 +22,7 @@
   ].join(',');
   document.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return;
-    if (event.isTrusted && !event.target.closest('.club-scene-actions, .club-fullscreen-entry, #club-scene, .lp-retry, #lp-player')) {
+    if (event.isTrusted && !event.target.closest('.club-scene-actions, .club-fullscreen-entry, #club-scene, #lp-player')) {
       sceneHost()?.resumeFromGesture();
     }
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
@@ -58,11 +37,20 @@
     return;
   }
 
+  const entry = document.querySelector('.club-scene-entry');
+  entry.hidden = false;
+  entry.addEventListener('click', showScene);
+  const motionButton = document.querySelector('.club-film-motion');
+  const motionText = motionButton?.querySelector('span');
+  if (motionButton) {
+    motionButton.hidden = false;
+    motionButton.addEventListener('click', event => toggleMotion(event.isTrusted));
+  }
+
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const motionKey = 'xweoze-jazz-background-motion';
   let choice = savedChoice();
   let film;
-  let returnTo;
   let pageHidden = false;
   let playRequest;
   let playProblem;
@@ -86,20 +74,10 @@
     return wantsMotion() && !playProblem && !film?.error;
   }
 
-  function motionLabel() {
-    return showsMotion() ? '눈 끄기' : '눈 켜기';
-  }
-
   function updateMotionDisplay() {
-    const motion = showsMotion() ? 'on' : 'off';
-    const stateChanged = backdrop.dataset.motion !== motion;
-    backdrop.dataset.motion = motion;
-    const label = motionLabel();
-    if (motionButton) motionButton.textContent = label;
-    const article = document.getElementById('club-page')?.contentDocument;
-    const articleButton = article?.querySelector('.club-film-motion');
-    if (articleButton) articleButton.textContent = label;
-    if (stateChanged) document.dispatchEvent(new Event('club-film-state'));
+    const playing = showsMotion();
+    backdrop.dataset.motion = playing ? 'on' : 'off';
+    if (motionText) motionText.textContent = playing ? '눈 끄기' : '눈 켜기';
   }
 
   function mayPlay() {
@@ -225,9 +203,8 @@
     });
     updatePlayback();
   }
-  function open(opener, trustedGesture) {
+  function open(trustedGesture) {
     if (dialog.open) return;
-    returnTo = opener;
     window.clubNavigation?.close();
     if (trustedGesture) resumeFromGesture();
     dialog.showModal();
@@ -235,14 +212,8 @@
   dialog.querySelector('.club-scene-dismiss').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
-    if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
+    window.clubNavigation?.focusMenu();
   });
-  window.clubScene = {
-    open, hasFilm, motionLabel, toggleMotion, resumeFromGesture,
-    get canEnableSnow() { return hasFilm && !showsMotion(); },
-    enableSnow(event) {
-      if (hasFilm && !showsMotion() && event?.isTrusted) chooseMotion('on');
-    }
-  };
+  window.clubScene = { open, resumeFromGesture };
   window.addEventListener('popstate', () => { if (dialog.open) dialog.close(); });
 })();
