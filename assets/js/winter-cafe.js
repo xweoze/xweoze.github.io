@@ -7,11 +7,6 @@
   const sceneHost = () => (embedded ? parent : window).clubScene;
   const hasFilm = Boolean(backdrop?.dataset.film);
 
-  // Keep the current article mounted while the scenery fills the viewport.
-  function showScene(event) {
-    sceneHost()?.open(event.isTrusted);
-  }
-
   const foreground = [
     '#sidebar', '#topbar-wrapper', '#tail-wrapper', '#panel-wrapper > div',
     '#mask', '#dock-edge', '#club-scene',
@@ -22,7 +17,7 @@
   ].join(',');
   document.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return;
-    if (event.isTrusted && !event.target.closest('.club-scene-actions, .club-fullscreen-entry, #club-scene, #lp-player')) {
+    if (event.isTrusted && !event.target.closest('.club-fullscreen-entry, #club-scene, #lp-player')) {
       sceneHost()?.resumeFromGesture();
     }
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
@@ -30,21 +25,12 @@
     if (event.target.closest(foreground)) return;
     // Don't turn untargeted clicks on the browser's scrollbars into navigation.
     if (event.clientX >= document.documentElement.clientWidth) return;
-    showScene(event);
+    // Keep the current article mounted while the scenery fills the viewport.
+    sceneHost()?.open(event.isTrusted);
   });
   if (embedded) {
     dialog.remove();
     return;
-  }
-
-  const entry = document.querySelector('.club-scene-entry');
-  entry.hidden = false;
-  entry.addEventListener('click', showScene);
-  const motionButton = document.querySelector('.club-film-motion');
-  const motionText = motionButton?.querySelector('span');
-  if (motionButton) {
-    motionButton.hidden = false;
-    motionButton.addEventListener('click', event => toggleMotion(event.isTrusted));
   }
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -70,14 +56,9 @@
     return choice === 'on' || (choice === 'auto' && !reducedMotion.matches);
   }
 
-  function showsMotion() {
-    return wantsMotion() && !playProblem && !film?.error;
-  }
-
   function updateMotionDisplay() {
-    const playing = showsMotion();
+    const playing = wantsMotion() && !playProblem && !film?.error;
     backdrop.dataset.motion = playing ? 'on' : 'off';
-    if (motionText) motionText.textContent = playing ? '눈 끄기' : '눈 켜기';
   }
 
   function mayPlay() {
@@ -135,28 +116,14 @@
     if (playProblem === 'policy') resumeFilm(true);
   }
 
-  function updatePlayback(trustedGesture = false) {
+  function updatePlayback() {
     if (mayPlay()) {
       recoveryUsed = false;
-      resumeFilm(trustedGesture);
+      resumeFilm();
     } else {
       stopFilm();
     }
     updateMotionDisplay();
-  }
-
-  function chooseMotion(value) {
-    choice = value;
-    try { localStorage.setItem(motionKey, choice); } catch { /* Keep the in-memory choice. */ }
-    if (value === 'on' && film.error) {
-      playRequest = undefined;
-      film.load();
-    }
-    updatePlayback(true);
-  }
-
-  function toggleMotion(trustedGesture) {
-    if (trustedGesture) chooseMotion(showsMotion() ? 'off' : 'on');
   }
 
   if (hasFilm) {

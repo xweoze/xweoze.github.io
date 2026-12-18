@@ -2,12 +2,10 @@
 layout:
   post: 글
   category: 분류
-  tag: 주제어
 
 tabs:
   home: 글 목록
   categories: 분류
-  tags: 주제어
   archives: 글 보관함
   about: 소개
 
@@ -18,7 +16,6 @@ search:
 
 panel:
   lastmod: 최근에 고친 글
-  trending_tags: 자주 쓰는 주제어
   toc: 목차
 
 # Chirpy emits a license offer for posts when copyright.license.template is set.
